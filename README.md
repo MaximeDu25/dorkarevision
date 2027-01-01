@@ -1,8 +1,20 @@
-# L’Orangerie 2712
+# L’Orangerie 2712 · Festival
 
-Cinéma de révision du XVIIᵉ siècle, destiné à une tablette Android. Les activités, les textes et la progression fonctionnent localement.
+[**Télécharger la version 2.0 pour Android**](https://github.com/MaximeDu25/dorkarevision/raw/refs/heads/main/dist/Orangerie-2712-v2.apk) · [Fichier sur GitHub](dist/Orangerie-2712-v2.apk)
 
-Cette version du code contient des conseils de révision génériques. La déclinaison personnalisée, la clé de signature et le programme installé sur la tablette sont conservés séparément. Pour produire un APK, suivre la section Construction.
+Application personnelle, usage privé. Le téléchargement depuis ce dépôt nécessite un accès GitHub autorisé. L’APK contient les messages de la cabine préparés pour cette édition. La progression, les vocaux personnels et les brouillons restent sur l’appareil.
+
+**Version 2** · 5 711 595 octets · SHA-256 `C6A3C33813DA2347F637D5B876C1C1F2CFED4B69F0F09BD239CFE2A58BD06E0E`
+
+## Jouer
+
+- Ouvrir le **Juke-box** puis **Trois cartes**. Chaque nouvelle carte rapporte cinq points, même en cas d’hésitation. Au bout de trois cartes, écouter le premier disque et essayer de compléter ses paroles.
+- Finir le premier blind test pour débloquer le deuxième disque. Le compléter avec quatre réponses justes donne un disque d’or. Les chansons se terminent par un clin d’œil humoristique volontairement vulgaire, à distinguer du texte des pièces.
+- Ouvrir **Festival 2712** pour accéder aux six missions dans l’ordre souhaité. Toucher une carte postale gagnée pour changer l’accueil. Les affiches s’obtiennent en travaillant trois cartes différentes du même chapitre.
+- Dans **Jeux**, former les paires du **Casting express** puis diriger trois scènes dans **Le grand soir**. Reformuler les explications avant d’ouvrir les sujets longs. Remplir les cinq critères d’autoévaluation pour valider un sujet.
+- Les points récompensent aussi les rappels libres et les erreurs corrigées. Les huit niveaux gardent leur progression sans obligation de jouer chaque jour.
+
+Le code de la branche est générique. L’APK signé dans dist est l’édition personnalisée. La clé de signature est conservée séparément.
 
 ## Première séance
 
@@ -17,7 +29,7 @@ Le cœur ouvre la **Cabine de projection**. On peut y ajouter un mot ou un fichi
 
 ## Utilisation
 
-Installer le fichier `Orangerie-2712.apk` sur la tablette (Android 8 minimum, Android System WebView à jour). L’application ne requiert ni connexion, ni compte. La lecture audio des textes demande une voix de synthèse française hors ligne sur l’appareil. La musique du foyer est intégrée et facultative.
+Installer le fichier `Orangerie-2712-v2.apk` sur la tablette (Android 8 minimum, Android System WebView à jour). L’application ne requiert ni connexion, ni compte. La lecture audio des textes demande une voix de synthèse française hors ligne sur l’appareil. La musique du foyer est intégrée et facultative.
 
 Pour tester l’interface sur ordinateur, ouvrir `assets/index.html` dans un navigateur moderne. La progression du navigateur et celle de l’APK sont indépendantes. Les réglages permettent le transfert par fichier JSON. Les messages personnels et les vocaux ne sont pas inclus dans le transfert.
 

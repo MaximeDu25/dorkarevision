@@ -1,10 +1,10 @@
 const music=$('#sound');music.volume=.21;
 if(window.media){document.documentElement.style.setProperty('--hall','url("'+media.hall+'")');music.src=media.song}
-actions.music=async()=>{if(!music.paused)music.pause();else try{await music.play()}catch{toast('Lecture musicale indisponible sur cet appareil.')}nav()};
+actions.music=async()=>{pauseVinyl();if(!music.paused)music.pause();else try{await music.play()}catch{toast('Lecture musicale indisponible sur cet appareil.')}nav()};
 function stopVoice(){if(window.Salle)Salle.silence();else window.speechSynthesis?.cancel();speechActive=false;music.volume=.21}
 window.lectureFinie=()=>{speechActive=false;music.volume=.21};
 actions.stop=stopVoice;
-actions.speak=(what,id,j)=>{
+actions.speak=(what,id,j)=>{pauseVinyl();
  if(speechActive){stopVoice();toast('Lecture arrêtée.');return}
  let c=byID[id],f=films[id],text='';
  switch(what){
@@ -21,11 +21,11 @@ actions.speak=(what,id,j)=>{
  else if(window.speechSynthesis){let u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.94;u.onend=lectureFinie;u.onerror=()=>{lectureFinie();toast('Voix française indisponible.')};speechSynthesis.speak(u)}
  else {lectureFinie();toast('Voix française indisponible.')}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();music.pause();nav();save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseVinyl();stopVoice();music.pause();nav();save()}});
 pages.stats=()=>{
  const n=cards.filter(seen).length,ind=cards.filter(c=>level(c)>=2).length,xx=extracts.filter(seen).length;
  return heading('Mon carnet de bord','Mes progrès','Un repère revient après quelques minutes, puis à distance. Chaque tentative te montre quoi revoir.')+
- `<div class="numbers">${[[n+'/143','repères vus'],[xx+'/50','extraits vus'],[Object.keys(db.done).filter(k=>k[0]==='s').length+'/32','sujets travaillés'],[db.days[today()]||0,'réponses du jour']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>
+ passStrip()+`<div class="numbers">${[[n+'/143','repères vus'],[xx+'/50','extraits vus'],[Object.keys(db.done).filter(k=>k[0]==='s').length+'/32','sujets travaillés'],[db.days[today()]||0,'réponses du jour']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>
  <div class="tiles">${block('start:due','undo','À reprendre',allItems.filter(c=>due(c)||seen(c)&&!level(c)).length+' rappels et hésitations')+block('start:fav','star','Mes favoris',Object.keys(db.marks).length+' cartes ou extraits')}</div>
  ${section('Les 14 chapitres')}
  <div class="paper">${films.map(f=>`<button class="meter" data-a="go:topic:${f.id}">${img(f.id)}<div><b>${f.title}</b>${bar(progress(f),f.cards.length)}<small>${progress(f)} / ${f.cards.length} vus &nbsp;·&nbsp; ${f.cards.filter(c=>level(c)>=2).length} consolidés</small></div>${ic('next')}</button>`).join('')}</div>
@@ -65,7 +65,7 @@ pages.options=()=>heading('Cabine technique','Réglages')+
  ${section('Le programme')}
  ${disclosure('Ce qui est attendu',`<p>La fiche des lectures 2026 mentionne une reconnaissance, une traduction et une analyse au début d’un oral, puis des questions sur les courants, le théâtre et les querelles. L’épreuve annoncée pour le 5 janvier dure 1 h 30. Vérifie auprès de l’équipe enseignante la forme de cette épreuve et la langue de traduction. Les simulations ne prédisent pas le sujet.</p>`)}
  ${disclosure('Sources et éditions',`<p>Fiche des lectures 2026 et onze présentations du cours de littérature française du XVIIᵉ siècle. Les résumés, exercices et traductions pédagogiques sont originaux. Les lectures de Mauron, Goldmann et Barthes sont des interprétations étudiées dans le cours.</p><p>Pièces · Théâtre Classique, Paul Fièvre et contributeurs. Transcriptions des corps de pièces, sans appareil critique, mises en forme et extraits sous CC BY-NC-SA. Les leçons et la numérotation peuvent varier avec l’édition. Pour Ériphile, la préface de Racine donne Hélène et Thésée, contrairement à la diapositive 5.</p><p>La Fontaine et Pascal · Wikisource, éditions Bernardin-Béchet (1874) et Desprez (1670). D’Aubigné · Samizdat, Les Tragiques, p. 253 à 285. Les graphies anciennes sont conservées. Voir le fichier SOURCES.md pour les références complètes.</p>`)}
- ${disclosure('Générique',`<p>Un cinéma pour réviser la littérature. Illustrations originales créées avec ImageGen, musique instrumentale avec Sound. Polices Fraunces et DM Sans sous SIL Open Font License.</p><p>Version 1.0 · L’Orangerie 2712</p>`)}`;
+ ${disclosure('Générique',`<p>Un cinéma pour réviser la littérature. Illustrations originales créées avec ImageGen, musique instrumentale avec Sound. Polices Fraunces et DM Sans sous SIL Open Font License.</p><p>Chansons de révision réalisées avec Suno. Version 2.0 · L’Orangerie 2712</p>`)}`;
 actions.exportDB=()=>{
  const state={...db,letters:[],draft:{...db.draft,letter:''}};
  const raw=JSON.stringify(state);
@@ -80,7 +80,7 @@ actions.importDB=()=>{
  if(v.version!==1||!v.memo||!v.draft||Object.keys(v.memo).some(k=>!Object.prototype.hasOwnProperty.call(byID,k)))throw Error();
  // Ne réimporter que les champs attendus. Les séances sont reconstruites depuis les références internes.
  let out=empty();out.letters=db.letters;
- for(let [k,d] of Object.entries(v.memo))if(d&&[0,1,2,3,4].includes(d.lv)&&Number.isFinite(d.due))out.memo[k]={lv:d.lv,due:d.due,last:+d.last||0,log:+d.log||0,correct:+d.correct||0};
+ for(let [k,d] of Object.entries(v.memo))if(d&&[0,1,2,3,4].includes(d.lv)&&Number.isFinite(d.due))out.memo[k]={lv:d.lv,due:d.due,last:+d.last||0,log:+d.log||0,correct:+d.correct||0,free:d.free?1:0,missed:d.missed?1:0,returned:d.returned?1:0};
  for(let [k,d] of Object.entries(v.draft))if(/^(s[0-9]+(p[0-3]|fix)?|test[0-9]+|copy[0-5]q[0-9]+)$/.test(k)&&typeof d==='string')out.draft[k]=d;
  for(let k of Object.keys(v.marks||{}))if(byID[k])out.marks[k]=true;
  for(let [k,d] of Object.entries(v.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isInteger(d))out.days[k]=d;
@@ -88,6 +88,7 @@ actions.importDB=()=>{
  for(let [k,a] of Object.entries(v.notebook||{}))if(/^(test|copy[0-5]|s[0-9]+)$/.test(k)&&Array.isArray(a))out.notebook[k]=a.map((v,i)=>Number.isInteger(v)&&v>=0&&v<=grid[i]?.[1]?v:null);
  for(let [k,d] of Object.entries(v.read||{}))if(/^[0-7]$/.test(k)&&Number.isInteger(d)&&books[k][d])out.read[k]=d;
  const m=v.practice;if(m&&Number.isInteger(+m.i)&&mocks[+m.i]&&Number.isFinite(m.deadline))out.practice={i:+m.i,finished:!!m.finished,deadline:m.deadline};
+ restoreFestival(v,out);
  if(confirm('Remplacer la progression par cette copie ? Les souvenirs restent ici. Les jeux et la séance de cartes en cours redémarreront.')){let prev=db;db=out;save();if(!storageOK){db=prev;return}root('stats');toast('Progression restaurée.')}
  }catch{toast('Sauvegarde illisible ou incompatible.')}finally{input.value=''}
  };input.click();

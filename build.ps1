@@ -24,6 +24,9 @@ $media=@{}
 Get-ChildItem "$PSScriptRoot\assets\art" -Filter '*.webp' | ForEach-Object {
   $media[$_.BaseName]='data:image/webp;base64,'+[Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
 }
+foreach($track in @('rome','seville')){
+    $media[$track]='data:audio/mpeg;base64,'+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\assets\$track.mp3"))
+}
 $media['song']='data:audio/mpeg;base64,'+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\assets\foyer.mp3"))
 $enc=New-Object System.Text.UTF8Encoding($false)
 [IO.File]::WriteAllText("$web\media.js",'window.media='+($media | ConvertTo-Json -Compress)+';',$enc)

@@ -62,7 +62,7 @@ pages.essay=(i,phase='0')=>{
  ${model(s)}${rubric(id)}${field(id+'fix','La chose à retenir pour demain…',2)}${btn('complete:'+id,'Terminer ce sujet','primary','check')}`}</div>`;
 };
 actions.phase=v=>{args=[args[0],v];render()};
-actions.complete=id=>{db.done[id]=1;save();filter='all';root('studio');toast('Sujet travaillé. Ton brouillon est conservé.')};
+actions.complete=id=>{if((db.notebook[id]||[]).filter(Number.isInteger).length<5){toast('Évalue les cinq critères pour valider ton sujet.');return}db.done[id]=1;save();filter='all';root('studio');toast('Sujet travaillé. Ton brouillon est conservé.')};
 pages.simulations=()=>heading('Temps limité','Examens blancs','Formats d’entraînement imaginés à partir des lectures obligatoires. Les durées incluent la relecture. Une seule simulation en cours à la fois. La dernière copie rendue de chaque format reste disponible.')+
  (db.practice?block('go:mock','undo',db.practice.finished?'Dernière copie':'Reprendre',mocks[db.practice.i][0]):'')+
  mocks.map(([name,time,desc],i)=>`<div class="paper"><div class="over">${time} min ${db.done['m'+i]?' · Déjà tenté':''}</div><h2>${name}</h2><p>${desc}</p>${group(btn('mockStart:'+i,'Commencer','primary','play'),db.done['m'+i]?btn('go:archive:'+i,'Relire ma copie','soft','book'):'')}</div>`).join('');

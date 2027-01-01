@@ -4,7 +4,8 @@ function record(c,grade,recognition=false){
  if(grade===0)m.lv=0;
  else if(grade===1)m.lv=Math.max(1,Math.min(m.lv,2));
  else if((!recognition||!m.lv)&&(now-m.last>120000||m.lv===0))m.lv=Math.min(4,m.lv+1);
- if(grade===2)m.correct++;
+ if(grade===2){m.correct++;if(!recognition)m.free=1;if(m.log&&m.lv&&m.missed)m.returned=1}
+ if(grade===0)m.missed=1;
  m.due=now+[1000*60*4,1000*60*25,1000*60*180,1000*60*60*16,1000*60*60*36][m.lv];m.last=now;m.log++;
  db.memo[c.id]=m;db.days[today()]=(db.days[today()]||0)+1;save()
 }
@@ -35,8 +36,11 @@ function start(mode,t){
   else a.splice(a.length-1,1,pick(extracts,1)[0]);
  }
  let queue=a.map((c,i)=>item(c,c.ch!==undefined?'x':mode==='oral'?'oral':mode==='fake'?'fake':mode==='detail'||mode==='smart'&&level(c)>=2?'detail':mode==='flash'||mode==='due'||level(c)>=1||mode==='smart'&&i%3===2?'flash':'qcm'));
+ if(mode==='sprint')queue=pick(pool.filter(c=>!seen(c)),3).map(c=>item(c,'qcm'));
+ if(mode==='sprint'&&!queue.length)queue=pick(pool,3).map(c=>item(c,'flash'));
+ if(mode==='premiere')queue=[...pick(cards,4).map((c,i)=>item(c,i===3?'detail':'flash')),item(pick(extracts,1)[0],'x')];
  if(mode==='fake')queue.forEach(k=>{k.claim=Math.random()<.48?byID[k.id].a:k.choices.find(x=>x!==byID[k.id].a)});
- db.active={queue,i:0,mode,results:[],retries:0};save();go('session')
+ db.active={queue,i:0,mode,results:[],retries:0,initial:festival().xp};save();go('session')
 }
 actions.start=start;
 pages.choose=()=>heading('Séance sur mesure','Comment tu te sens ?','Tu peux commencer petit et t’arrêter quand tu veux.')+
@@ -53,13 +57,13 @@ function explain(c,full=true){
  return (c.ch!==undefined?`<div class="over">${f.author} · ${f.title}</div><h3>${c.ref}</h3><p><b>${c.who}</b></p><p>${c.why}</p>${disclosure('Traduction proposée · Magyarul',`<p lang="hu">${c.hu}</p>`)}${full?btn('go:read:'+c.t+':'+c.ch+':'+c.pos,'Retrouver le passage','link','book'):''}`:`<h3>${c.a}</h3><p>${c.why}</p>${disclosure('Aide du chapitre · Magyarul',`<p lang="hu">${f.hu}</p>`)}`)+
  `<small class="source">${f.src}</small>`;
 }
-const tagNames={detail:'En profondeur',x:'Archives',smart:'Séance privée',fake:'Corrige le projectionniste',easy:'En douceur',flash:'Rappel libre',oral:'Radio 2712',theme:'Gros plan',fav:'Favoris',diagnostic:'Tour d’horizon',due:'Reprise',qcm:'Quiz'};
+const tagNames={premiere:'Grande première',sprint:'Trois plans',detail:'En profondeur',x:'Archives',smart:'Séance privée',fake:'Corrige le projectionniste',easy:'En douceur',flash:'Rappel libre',oral:'Radio 2712',theme:'Gros plan',fav:'Favoris',diagnostic:'Tour d’horizon',due:'Reprise',qcm:'Quiz'};
 pages.session=()=>{
  const s=db.active;if(!s)return pages.finished();
  let k=nowItem(),c=byID[k.id],x=k.mode==='x',fake=k.mode==='fake',choice=['qcm','fake'].includes(k.mode),poss=fake?['Exact','À corriger']:k.choices;
  const good=fake?(k.claim===c.a?0:1):poss.indexOf(c.a);
  const hint=x?films[c.t].author+' · '+films[c.t].date:`${c.a.slice(0,Math.max(1,Math.round(c.a.length*.27)))}…`;
- return `<div class="step"><b>${tagNames[s.mode]}</b><span>${s.i+1} / ${s.queue.length}</span></div>${bar(s.i+1,s.queue.length)}
+ return `<div class="step"><b>${tagNames[s.mode]}</b><span>${s.i+1} / ${s.queue.length}</span></div>${bar(s.i+1,s.queue.length)}${scoreRibbon(s)}
  <div class="paper quiz"><div class="step"><div class="over">${x?'Bobine sans étiquette':films[c.t].title}</div><div>${ib('speak:question:'+k.id,'sound','Écouter ou arrêter')+mark(c.id)}</div></div>
  ${x?`<blockquote>${esc(c.q)}</blockquote><h3>Quelle œuvre reconnais-tu ?</h3><p>Donne l’auteur, situe le passage, traduis-le puis montre l’effet d’un mot ou d’une figure.</p>`:`<h2>${c.q}</h2>${k.mode==='detail'?'<p>Développe en deux ou trois phrases. Quelle précision ou quel exemple peux-tu donner pour justifier ta réponse ?</p>':''}${fake?`<blockquote>Je dirais « ${k.claim} ». Tu valides ?</blockquote>`:''}`}
  ${choice?`<div class="choice">${poss.map((a,i)=>`<button data-a="answer:${i}" ${k.rev?'disabled':''} class="${!k.rev?'':i===good?'right':i===k.chosen?'wrong':''}"><i>${String.fromCharCode(65+i)}</i><span>${a}</span>${k.rev&&i===good?ic('check'):''}</button>`).join('')}</div>`:`<textarea id="attempt" rows="3" placeholder="Réponds à voix haute ou écris ici…" aria-label="Ta réponse">${esc(k.text)}</textarea>`}
@@ -76,20 +80,21 @@ actions.grade=g=>{
  const s=db.active,k=nowItem(),c=byID[k.id];if(!k.rev)return;
  g=k.hint&&+g===2?1:+g;
  s.results.push([k.id,g]);
- if(g===0&&!k.repeat&&s.retries<2&&s.mode!=='diagnostic'){s.retries++;s.queue.splice(s.i+4,0,{...item(c,c.ch===undefined?'flash':'x'),repeat:true})}
- s.i++;if(s.i>=s.queue.length)finish();record(c,g,['qcm','fake'].includes(k.mode));save();render();
+ if(g===0&&!k.repeat&&s.retries<2&&!['diagnostic','sprint','premiere'].includes(s.mode)){s.retries++;s.queue.splice(s.i+4,0,{...item(c,c.ch===undefined?'flash':'x'),repeat:true})}
+ s.i++;record(c,g,['qcm','fake'].includes(k.mode));if(s.i>=s.queue.length)finish();save();render();
  if(db.active?.mode==='oral')actions.speak('question',nowItem().id);
 };
-function finish(){const s=db.active;if(!s)return;db.summary=s.results;db.active=null;if(s.results.length)db.times++;save()}
+function finish(){const s=db.active;if(!s)return;if(s.mode==='premiere'&&s.i>=s.queue.length)db.done.premiere=1;
+ db.gain=Math.max(0,festival().xp-(s.initial??festival().xp));db.summary=s.results;db.active=null;if(s.results.length)db.times++;save()}
 actions.finish=()=>{if(confirm('Clore cette séance avec les réponses déjà validées ?')){finish();render()}};
 pages.finished=()=>{
  let r=db.summary||[],weak=[...new Map(r)].filter(e=>e[1]!==2);
  return heading('Fin de séance',r.length?'Bravo !':'À très vite',r.length?`${r.length} réponses travaillées, dont ${r.filter(e=>e[1]===2).length} sans indice. Tu peux être fière d’avoir pris ce temps.`:'Une petite pause est parfois la meilleure idée.')+
- group(btn('root:home','Retour au cinéma','primary','home'),btn('root:stats','Mes progrès','soft','stats'))+
+ (r.length?showWinnings():'')+group(btn('root:home','Retour au cinéma','primary','home'),btn('root:stats','Mes progrès','soft','stats'))+
  (weak.length?section('À reprendre tranquillement')+weak.map(([id])=>{let c=byID[id];return disclosure(c.a,`<p>${esc(c.q)}</p>`+explain(c))}).join(''):'');
 };
 pages.games=()=>heading('Les ateliers','Salle de jeux','Choisis une enquête, entraîne ta mémoire ou passe au café.')+
- `<div class="gamegrid">${games.map(([t,h,tag],i)=>`<button class="game" data-a="go:game:${i}">${img(t)}<span><small>${db.done['g'+i]?'✓ ':''}${tag}</small><b>${h}</b>Quatre décisions ${ic('go',16)}</span></button>`).join('')}</div>`+
+ passStrip()+arcadeEntry()+`<div class="gamegrid">${games.map(([t,h,tag],i)=>`<button class="game" data-a="go:game:${i}">${img(t)}<span><small>${db.done['g'+i]?'✓ ':''}${tag}</small><b>${h}</b>Quatre décisions ${ic('go',16)}</span></button>`).join('')}</div>`+
  section('Changement de décor')+`<div class="tiles">${block('go:cafe','cup','Le café des Fables','Neuf tables à servir de mémoire.')+block('go:mount','film','Salle de montage','Retrouve le fil de chaque pièce.')+block('start:fake','heart','Corrige le projectionniste','Le projectionniste improvise ses réponses.')+block('start:x','search','Les archives','Retrouve le titre, la scène et son sens.')+block('go:radio','music','Radio 2712','À toi de prendre la parole.')+block('start:qcm','layers','Quiz surprise','Des propositions et un indice.')}</div>`;
 pages.cafe=()=>heading('Jean de La Fontaine','Le café des Fables','Choisis une table. Raconte la fable à partir de sa chute et retrouve la cible de la satire.')+
  group(btn('start:theme:5','Quiz des fables','primary','play'),btn('start:x:5','Extraits mystères','soft','search'))+
@@ -112,6 +117,6 @@ actions.solve=(i,n)=>{let g=db['game'+i];if(g.pick)return;g.pick=+n;if(+n===1)g.
 actions.clue=i=>{let g=db['game'+i];g.pick=null;g.seq=null;if(++g.at===4)db.done['g'+i]=1;save();render()};
 actions.restart=i=>{delete db['game'+i];save();render()};
 pages.radio=()=>heading('Lecture vocale','Radio 2712','Lance un épisode ou choisis les questions. Prends ton temps pour répondre, puis découvre la correction à voix haute.')+
-group(btn('start:oral','Questions à écouter','primary','mic'),btn('stop','Arrêter','soft','pause'))+
+block('go:juke','music','Le juke-box','Deux vinyles et huit paroles à retrouver.')+group(btn('start:oral','Questions à écouter','primary','mic'),btn('stop','Arrêter','soft','pause'))+
 `<p class="source">Sur Android, la lecture utilise une voix française de la tablette. Sans voix installée, tous les textes restent lisibles.</p>`+
 films.map(f=>block('speak:episode:'+f.id,'sound',f.title,f.tag+' · introduction et trois repères')).join('');

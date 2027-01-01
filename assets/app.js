@@ -49,13 +49,13 @@ function nav(){
  $('#foot').innerHTML=`<nav>${links}</nav>`;
 }
 function render(y=0){
- stopVoice();nav();document.documentElement.style.fontSize=16*db.scale+'px';
+ stopVoice();resetRecordPlayer();setScenery();nav();document.documentElement.style.fontSize=16*db.scale+'px';
  const sub=!tabs.some(x=>x[0]===page);
  $('#main').className='wrap '+(sub&&!['topic','read'].includes(page)?'narrow':'');
  $('#main').innerHTML=(sub?`<div class="back">${btn('back','Retour','link','back')}<span id="timer"></span></div>`:'')+pages[page](...args)+(!storageOK?'<p role="alert">Sauvegarde locale indisponible.</p>':'');
- window.scrollTo(0,y);tick();if(page==='read') bindReader();
+ window.scrollTo(0,y);tick();bindVinyl();if(page==='read') bindReader();
 }
-function run(a){const [f,...p]=a.split(':');actions[f](...p)}
+function run(a){const [f,...p]=a.split(':');const before=festival();actions[f](...p);if(['grade','complete','handin','place','clue','pair','guess','lastChoice'].includes(f))announce(before)}
 document.addEventListener('click',e=>{let b=e.target.closest('button[data-a]');if(b&&!b.disabled)run(b.dataset.a)});
 Object.assign(actions,{root,go,back,mins:v=>{db.mins=+v;save();render(scrollY)},mark:k=>{db.marks[k]?delete db.marks[k]:db.marks[k]=true;save();render(scrollY)},scale:v=>{db.scale=[.94,1,1.14,1.26][+v];save();render(scrollY)}});
 const poster=f=>`<button class="poster" data-a="go:topic:${f.id}"><div>${img(f.id)}<span class="year">${f.date}</span></div><b>${f.title}</b><small>${f.author}</small></button>`;
@@ -70,7 +70,8 @@ pages.home=()=>{
  <h1>${hour<18?'Bonjour':'Bonsoir'} <em>!</em></h1>
  <p>${active?'Ta séance t’attend là où tu l’as laissée.':n?`${n} repère${n>1?'s':''} à revoir. Avançons à ton rythme.`:'Une petite séance de littérature française ?'}</p>
  ${active?group(btn('go:session','Reprendre la séance','cta','play'),btn('go:choose','Autre séance','glass')):`<div class="length">${[3,5,12,25].map(v=>btn('mins:'+v,v+' min',db.mins===v?'sel':'')).join('')}</div>${btn('start:smart','Lancer ma séance','cta','play')}`}</div><span class="stamp">THÉÂTRE &nbsp; ✦ &nbsp; POÉSIE</span></section>
- ${db.practice?block('go:mock','clock','Reprendre la simulation','Ta copie est enregistrée sur cette tablette.'):''}
+ ${passStrip()}
+ ${db.practice?block('go:mock','clock',db.practice.finished?'Relire ma copie':'Reprendre la simulation','Ta copie est enregistrée sur cet appareil.'):''}
  ${section('À l’affiche',btn('root:library','Tout voir '+ic('go',18),'link'))}
  ${posters(films.slice(0,8))}
  ${section('Au programme')}
