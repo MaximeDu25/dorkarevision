@@ -1,0 +1,9 @@
+*.jks
+*.keystore
+*.secret
+*.idsig
+local.properties
+work/
+build/
+node_modules/
+.idea/
