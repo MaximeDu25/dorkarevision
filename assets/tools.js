@@ -11,7 +11,7 @@ actions.speak=(what,id,j)=>{pauseVinyl();
  case 'episode':text=[f.title,f.pitch,...shuffle(f.cards).slice(0,3).map(k=>k.q+' … '+k.a+'. '+k.why)].join(' ');break;
  case 'book':text=books[id][j][1];break;
  case 'pitch':text=f.pitch;break;
- case 'question':text=c.q+(nowItem().mode==='fake'?' Je dirais '+nowItem().claim+'. Tu valides ?':'');break;
+ case 'question':text=c.q+(page==='session'&&db.active&&nowItem()?.id===id&&nowItem().mode==='fake'?' Je dirais '+nowItem().claim+'. Tu valides ?':'');break;
  case 'essay':text=subjects[id].q;break;
  case 'follow':text=subjects[id].follow;break;
  default:text=[c.a,c.who,c.why].filter(Boolean).join('. ');
@@ -58,16 +58,16 @@ actions.addLetter=async()=>{
 actions.removeLetter=i=>{if(confirm('Supprimer ce souvenir de la tablette ?')){db.letters.splice(i,1);redraw()}};
 pages.options=()=>heading('Cabine technique','Réglages')+
  `<div class="paper"><h3>Taille du texte</h3>${pills(['Petit','Normal','Grand','Très grand'],[.94,1,1.14,1.26].indexOf(db.scale),'scale')}
- <h3>Sauvegarde sur la tablette</h3><p>Tes cartes, réponses, simulations et brouillons sont enregistrés automatiquement ici. Exporte une copie avant de changer d’appareil ou de désinstaller. Les souvenirs de la cabine sont exclus.</p>
+ <h3>Sauvegarde sur la tablette</h3><p>Tes bobines, cartes, réponses, simulations et brouillons sont enregistrés automatiquement ici. Exporte une copie avant de changer d’appareil ou de désinstaller. Les souvenirs et les manches en cours sont exclus du transfert. Les missions terminées sont conservées.</p>
  ${group(btn('exportDB','Exporter','primary','save'),btn('importDB','Restaurer','soft','undo'))}
  <input hidden type="file" id="importfile" accept=".json,application/json">
  <p class="source">Aucun compte. Aucun suivi. La voix française utilise le moteur de synthèse de l’appareil avec une voix locale si disponible. La musique est facultative et s’arrête quand tu changes d’application.</p></div>
  ${section('Le programme')}
  ${disclosure('Ce qui est attendu',`<p>La fiche des lectures 2026 mentionne une reconnaissance, une traduction et une analyse au début d’un oral, puis des questions sur les courants, le théâtre et les querelles. L’épreuve annoncée pour le 5 janvier dure 1 h 30. Vérifie auprès de l’équipe enseignante la forme de cette épreuve et la langue de traduction. Les simulations ne prédisent pas le sujet.</p>`)}
  ${disclosure('Sources et éditions',`<p>Fiche des lectures 2026 et onze présentations du cours de littérature française du XVIIᵉ siècle. Les résumés, exercices et traductions pédagogiques sont originaux. Les lectures de Mauron, Goldmann et Barthes sont des interprétations étudiées dans le cours.</p><p>Pièces · Théâtre Classique, Paul Fièvre et contributeurs. Transcriptions des corps de pièces, sans appareil critique, mises en forme et extraits sous CC BY-NC-SA. Les leçons et la numérotation peuvent varier avec l’édition. Pour Ériphile, la préface de Racine donne Hélène et Thésée, contrairement à la diapositive 5.</p><p>La Fontaine et Pascal · Wikisource, éditions Bernardin-Béchet (1874) et Desprez (1670). D’Aubigné · Samizdat, Les Tragiques, p. 253 à 285. Les graphies anciennes sont conservées. Voir le fichier SOURCES.md pour les références complètes.</p>`)}
- ${disclosure('Générique',`<p>Un cinéma pour réviser la littérature. Illustrations originales créées avec ImageGen, musique instrumentale avec Sound. Polices Fraunces et DM Sans sous SIL Open Font License.</p><p>Chansons de révision réalisées avec Suno. Version 2.0 · L’Orangerie 2712</p>`)}`;
+ ${disclosure('Générique',`<p>Un cinéma pour réviser la littérature. Illustrations originales créées avec ImageGen, musique instrumentale avec Sound. Polices Fraunces et DM Sans sous SIL Open Font License.</p><p>Chansons de révision réalisées avec Suno. Version 3.0 · L’Orangerie 2712</p>`)}`;
 actions.exportDB=()=>{
- const state={...db,letters:[],draft:{...db.draft,letter:''}};
+ const state={...db,runs:{},letters:[],draft:{...db.draft,letter:''}};
  const raw=JSON.stringify(state);
  if(window.Salle){Salle.exporter(raw);return}
  let url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='Orangerie-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -88,7 +88,7 @@ actions.importDB=()=>{
  for(let [k,a] of Object.entries(v.notebook||{}))if(/^(test|copy[0-5]|s[0-9]+)$/.test(k)&&Array.isArray(a))out.notebook[k]=a.map((v,i)=>Number.isInteger(v)&&v>=0&&v<=grid[i]?.[1]?v:null);
  for(let [k,d] of Object.entries(v.read||{}))if(/^[0-7]$/.test(k)&&Number.isInteger(d)&&books[k][d])out.read[k]=d;
  const m=v.practice;if(m&&Number.isInteger(+m.i)&&mocks[+m.i]&&Number.isFinite(m.deadline))out.practice={i:+m.i,finished:!!m.finished,deadline:m.deadline};
- restoreFestival(v,out);
+ restoreFestival(v,out);restoreNight(v,out);
  if(confirm('Remplacer la progression par cette copie ? Les souvenirs restent ici. Les jeux et la séance de cartes en cours redémarreront.')){let prev=db;db=out;save();if(!storageOK){db=prev;return}root('stats');toast('Progression restaurée.')}
  }catch{toast('Sauvegarde illisible ou incompatible.')}finally{input.value=''}
  };input.click();

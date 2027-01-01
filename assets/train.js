@@ -5,7 +5,7 @@ function record(c,grade,recognition=false){
  else if(grade===1)m.lv=Math.max(1,Math.min(m.lv,2));
  else if((!recognition||!m.lv)&&(now-m.last>120000||m.lv===0))m.lv=Math.min(4,m.lv+1);
  if(grade===2){m.correct++;if(!recognition)m.free=1;if(m.log&&m.lv&&m.missed)m.returned=1}
- if(grade===0)m.missed=1;
+ if(grade===0){m.missed=1;m.returned=0}
  m.due=now+[1000*60*4,1000*60*25,1000*60*180,1000*60*60*16,1000*60*60*36][m.lv];m.last=now;m.log++;
  db.memo[c.id]=m;db.days[today()]=(db.days[today()]||0)+1;save()
 }
@@ -94,7 +94,7 @@ pages.finished=()=>{
  (weak.length?section('À reprendre tranquillement')+weak.map(([id])=>{let c=byID[id];return disclosure(c.a,`<p>${esc(c.q)}</p>`+explain(c))}).join(''):'');
 };
 pages.games=()=>heading('Les ateliers','Salle de jeux','Choisis une enquête, entraîne ta mémoire ou passe au café.')+
- passStrip()+arcadeEntry()+`<div class="gamegrid">${games.map(([t,h,tag],i)=>`<button class="game" data-a="go:game:${i}">${img(t)}<span><small>${db.done['g'+i]?'✓ ':''}${tag}</small><b>${h}</b>Quatre décisions ${ic('go',16)}</span></button>`).join('')}</div>`+
+ quickArcade()+duoButton()+passStrip()+arcadeEntry()+`<div class="gamegrid">${games.map(([t,h,tag],i)=>`<button class="game" data-a="go:game:${i}">${img(t)}<span><small>${db.done['g'+i]?'✓ ':''}${tag}</small><b>${h}</b>Quatre décisions ${ic('go',16)}</span></button>`).join('')}</div>`+
  section('Changement de décor')+`<div class="tiles">${block('go:cafe','cup','Le café des Fables','Neuf tables à servir de mémoire.')+block('go:mount','film','Salle de montage','Retrouve le fil de chaque pièce.')+block('start:fake','heart','Corrige le projectionniste','Le projectionniste improvise ses réponses.')+block('start:x','search','Les archives','Retrouve le titre, la scène et son sens.')+block('go:radio','music','Radio 2712','À toi de prendre la parole.')+block('start:qcm','layers','Quiz surprise','Des propositions et un indice.')}</div>`;
 pages.cafe=()=>heading('Jean de La Fontaine','Le café des Fables','Choisis une table. Raconte la fable à partir de sa chute et retrouve la cible de la satire.')+
  group(btn('start:theme:5','Quiz des fables','primary','play'),btn('start:x:5','Extraits mystères','soft','search'))+
