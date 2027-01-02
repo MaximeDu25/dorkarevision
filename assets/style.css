@@ -1,3 +1,4 @@
+.printForm label{display:block;font-weight:700;margin-bottom:8px}.printForm select{width:100%;max-width:100%}.printForm .paperCheck{display:flex;align-items:center;gap:12px;padding:15px 0}.paperCheck input{width:22px;height:22px;accent-color:#126154}.printForm .primary{margin-top:16px}.printForm p{font-size:.96rem}
 @font-face{font-family:Fraunces;src:url(literata.ttf)}@font-face{font-family:DM;src:url(sans.ttf)}
 :root{--ink:#143935;--dark:#103936;--muted:#576961;--line:#ded8c9;--cream:#f8f4e9;--white:#fffdf6;--orange:#ffa96b;--rust:#9c4527;--serif:Fraunces,Georgia,serif;--sh:0 6px 16px #2c251410}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

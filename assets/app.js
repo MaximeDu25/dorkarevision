@@ -59,6 +59,7 @@ function render(y=0){
 function run(a){const [f,...p]=a.split(':');const before=festival();actions[f](...p);if(['grade','complete','handin','place','clue','pair','guess','lastChoice'].includes(f))announce(before)}
 document.addEventListener('click',e=>{let b=e.target.closest('button[data-a]');if(b&&!b.disabled)run(b.dataset.a)});
 Object.assign(actions,{root,go,back,mins:v=>{db.mins=+v;save();render(scrollY)},mark:k=>{db.marks[k]?delete db.marks[k]:db.marks[k]=true;save();render(scrollY)},scale:v=>{db.scale=[.94,1,1.14,1.26][+v];save();render(scrollY)}});
+const printShortcut=()=>block('paper','save','Mon PDF','Tout le cours, un chapitre ou mes révisions');
 const poster=f=>`<button class="poster" data-a="go:topic:${f.id}"><div>${img(f.id)}<span class="year">${f.date}</span></div><b>${f.title}</b><small>${f.author}</small></button>`;
 const posters=fs=>`<div class="posters">${fs.map(poster).join('')}</div>`;
 const mark=id=>ib('mark:'+id,'star',db.marks[id]?'Retirer des favoris':'Ajouter aux favoris','round '+(db.marks[id]?'fav':''));
@@ -67,7 +68,7 @@ const due=c=>seen(c)&&db.memo[c.id].due<=Date.now();
 const progress=f=>f.cards.filter(seen).length;
 pages.home=()=>{
  let n=cards.filter(due).length,active=db.active, hour=new Date().getHours();
- return nightHome()+passStrip()+quickArcade()+section('Séances libres')+`<section class="hero"><div class="scene"><div class="over">Cinéma 2712</div>
+ return nightHome()+printShortcut()+passStrip()+quickArcade()+section('Séances libres')+`<section class="hero"><div class="scene"><div class="over">Cinéma 2712</div>
  <h1>${hour<18?'Bonjour':'Bonsoir'} <em>!</em></h1>
  <p>${active?'Ta séance t’attend là où tu l’as laissée.':n?`${n} repère${n>1?'s':''} à revoir. Avançons à ton rythme.`:'Une petite séance de littérature française ?'}</p>
  ${active?group(btn('go:session','Reprendre la séance','cta','play'),btn('go:choose','Autre séance','glass')):`<div class="length">${[3,5,12,25].map(v=>btn('mins:'+v,v+' min',db.mins===v?'sel':'')).join('')}</div>${btn('start:smart','Lancer ma séance','cta','play')}`}</div><span class="stamp">THÉÂTRE &nbsp; ✦ &nbsp; POÉSIE</span></section>
@@ -78,14 +79,14 @@ pages.home=()=>{
  <div class="tiles">${block('start:x','search','Extrait mystère','Identifie la scène et défends ta lecture.')+block('go:game:0','film','Qui a tué Britannicus ?','Une enquête en quatre indices.')+block('go:choose','ticket','À mon rythme','Choisis selon ton énergie.')+block('go:radio','sound','Radio 2712','Écoute, réponds, vérifie.')+block('go:essay:0','pen','Le défi de la page blanche','Construis une réponse pas à pas.')+block('go:letters','mail','Cabine de projection','Une pause entre deux séances.')}</div>`;
 };
 pages.library=()=>heading('Les collections','Cinémathèque','Huit lectures, six dossiers et tous tes repères de cours.')+
-`<label class="search">${ic('search')}<input type="search" id="find" placeholder="Une œuvre, un personnage, une notion…" aria-label="Chercher dans les fiches"></label><div id="results"></div><div id="shelf">${section('Lectures obligatoires')+posters(films.slice(0,8))+section('Les cours')+posters(films.slice(8))}</div>`;
+printShortcut()+`<label class="search">${ic('search')}<input type="search" id="find" placeholder="Une œuvre, un personnage, une notion…" aria-label="Chercher dans les fiches"></label><div id="results"></div><div id="shelf">${section('Lectures obligatoires')+posters(films.slice(0,8))+section('Les cours')+posters(films.slice(8))}</div>`;
 document.addEventListener('input',e=>{if(e.target.id!=='find')return;let q=normalize(e.target.value);$('#shelf').hidden=!!q;$('#results').innerHTML=!q?'':cards.filter(c=>normalize([films[c.t].title,c.a,c.why,c.q].join(' ')).includes(q)).map(c=>block('go:topic:'+c.t+':'+c.id,'book',c.a,films[c.t].title+' · '+c.q)).join('')||'<p>Aucun repère trouvé. Essaie un autre mot.</p>'});
 const fact=c=>`<div class="fact"><div>${mark(c.id)}${btn('speak:card:'+c.id,'Écouter','link','sound')}</div><p>${c.why}</p><small>Sans regarder, explique ce point.</small><b>${c.q}</b></div>`;
 pages.topic=(t,focus)=>{
  const f=films[t],num=progress(f);
  return `<article class="topic"><aside>${img(t)}${bar(num,f.cards.length)}<small>${num} / ${f.cards.length} repères étudiés</small></aside><div>
  ${heading(f.author+' &nbsp;·&nbsp; '+f.date,f.title)}
- <p class="lead">${f.pitch}</p>${group(btn('start:theme:'+t,'Me tester','primary','play'),books[t]?btn('go:read:'+t,'Lire le texte','soft','book'):'',btn('speak:pitch:'+t,'Écouter','soft','sound'))}
+ <p class="lead">${f.pitch}</p>${group(btn('start:theme:'+t,'Me tester','primary','play'),btn('paper:'+t,'PDF','soft','save'),books[t]?btn('go:read:'+t,'Lire le texte','soft','book'):'',btn('speak:pitch:'+t,'Écouter','soft','sound'))}
  ${disclosure('Magyarul · En hongrois',`<p lang="hu">${f.hu}</p>`)}
  ${section(t==5?'Les neuf fables':'Repères essentiels')}
  ${f.cards.map((c,i)=>disclosure(`<span>${level(c)>0?'✓ ':''}${c.a}</span>`,fact(c)+(t==5?btn('go:read:5:'+i,'Lire la fable','link','book'):''),focus===c.id||!focus&&!i)).join('')}

@@ -1,20 +1,27 @@
-# L’Orangerie 2712 · Le casse des 14 bobines
+# L’Orangerie 2712 · Les lanternes du Danube
 
-[**Télécharger la version 3.0 pour Android**](https://github.com/MaximeDu25/dorkarevision/raw/refs/heads/main/dist/Orangerie-2712-v3.apk) · [Fichier sur GitHub](dist/Orangerie-2712-v3.apk)
+[**Installer la V4 Android**](https://raw.githubusercontent.com/MaximeDu25/dorkarevision/main/dist/Orangerie-2712-v4.apk) · [**Lire le cours en PDF**](https://raw.githubusercontent.com/MaximeDu25/dorkarevision/main/dist/Orangerie-Cours.pdf)
 
-**Version 3.0** · 6 772 763 octets · SHA-256 `0074197242F40772B4379A03ED3CBBC6E36AC02FF31F9BEF9B6C20ACE6D5EEB7`
+Sur Android, ouvrir le fichier APK et choisir **Mettre à jour**. Garder la version précédente installée pour retrouver les sauvegardes. L’édition signée contient les mots de la cabine préparés pour cette édition. La progression et les enregistrements ajoutés par la suite restent sur l’appareil.
 
-Depuis le compte GitHub autorisé sur ce dépôt privé, télécharger le fichier et choisir **Mettre à jour** sur Android. Garder la version précédente installée pour retrouver la progression. On peut en faire une copie dans les réglages. Les parties en cours, les messages et les vocaux personnels restent sur l’appareil.
+**Version 4.0** · 7 584 329 octets · SHA-256 `B56588A75E7FCBFB89A6E439FDC30CFC8C4C4348FBE579F9917C21EBE3C42F04`
 
-## Retrouver les 14 bobines
+## Mon PDF
 
-1. **Jouer** lance la poursuite sur les toits de Budapest. Avancer d’une case à la fois sur les lettres du nom dans le bon ordre. Les flèches, les gestes et les touches de la grille fonctionnent. Pour une lettre double, quitter sa case puis y revenir.
-2. **La carte** donne accès aux 14 quartiers. Dans chacun, six missions s’ouvrent l’une après l’autre. Diriger un convoi, servir des clients, reconstituer des passages, ouvrir un coffre, sauter sur les toits ou réunir des paires. Chaque mission peut rapporter trois étoiles. Les erreurs et les indices diminuent le nombre d’étoiles, sans empêcher de finir. Le meilleur score est conservé.
-3. **Le faussaire** conclut chaque quartier. Repérer le détail inventé, le corriger puis défendre une idée à l’oral ou à l’écrit avec un exemple et son effet. Comparer avec la proposition de réponse et évaluer honnêtement les trois critères. La plaidoirie orale ne nécessite aucun enregistrement. L’application ne note pas le contenu d’une réponse libre.
-4. **Arcade** offre des parties indépendantes. **La revanche** reprend les erreurs et rappels arrivés à échéance, avec une sélection de paires, de coffres et de fragments à restaurer.
-5. Pour jouer ensemble, choisir **Arcade** puis **À mots couverts**. Une seule personne regarde les cinq cartes secrètes et les fait deviner à l’autre sans lire les deux mots interdits. Vous tenez le score vous-mêmes. Une conversation téléphonique ordinaire suffit à distance.
+Dans l’accueil ou la Cinémathèque, toucher **Mon PDF**, choisir le contenu, puis **Enregistrer le PDF** et sélectionner le dossier. Pour une seule fiche, ouvrir son chapitre puis **PDF**. Le document complet réunit les 14 chapitres, les 143 repères, les 50 extraits, les 32 sujets longs, les quatre finales et la méthode. Il comprend 54 pages avec les aides en hongrois. Le sommaire et les liens de retour sont interactifs.
 
-La campagne répartit 143 repères et 50 extraits sur 84 missions. Les six derniers quartiers puisent aussi dans les archives des lectures. Les exercices de l’onglet Examen proposent 32 sujets longs et des simulations pour varier les formes de réponse. Le format réel de l’épreuve reste inconnu.
+Une autre option permet de choisir une lecture de la liseuse séparément. La sélection personnelle regroupe les favoris, erreurs et rappels en attente. L’export ne reprend pas les lettres, les enregistrements ou les brouillons. La génération fonctionne hors ligne.
+
+## Le casse des 14 bobines
+
+Le renard a dérobé les bobines du cinéma. **Jouer** lance le premier niveau. Sur les toits, avancer d’une case à la fois sur les lettres du nom dans le bon ordre. Les flèches, les gestes et les touches de la grille fonctionnent. Pour une lettre double, quitter sa case puis y revenir.
+
+Le parcours alterne 112 niveaux dans 14 quartiers. Les 84 missions de la V3 gardent leurs identifiants et leurs étoiles. La V4 propose le premier passage encore manquant. Pour cibler un chapitre même verrouillé, ouvrir **La carte**, son quartier puis **Entraînement libre**. Les parties libres permettent de réviser sans gagner les étoiles du parcours.
+
+- **Les lanternes** occupent le quatrième niveau de chaque quartier. Vise les étoiles en touchant un groupe de symboles adjacents. Cinq lanternes libèrent aussi la ligne et la colonne. Huit emportent toute la couleur. Recharger demande de retrouver des notions déjà croisées. Deux réponses consécutives sans aide donnent un rayon. L’objectif de coups sert à décrocher les trois étoiles. Le dépasser laisse une chance de réussir.
+- **Le faussaire** cache un détail faux. Corrige-le et défends ta lecture avec un exemple avant de comparer au modèle.
+- **Le duel des échos** conclut chaque quartier. Les questions mélangent progressivement les anciens chapitres, les auteurs et les passages. Une réponse soufflée revient. Il faut ouvrir trois à neuf verrous sans aide. Trois bonnes réponses de suite donnent un bouclier. À zéro cœur, seul le duel est à refaire.
+- Aux niveaux 16, 48, 80 et 112, **la finale** demande de relier deux textes ou deux idées à l’oral ou à l’écrit. La longueur minimale augmente. Le jeu vérifie les réponses courtes avec des variantes prévues. Le sens des développements est évalué par la joueuse avec les pistes proposées. Le format réel de l’examen reste à confirmer.
 
 ## Les autres jeux et récompenses
 
@@ -39,7 +46,7 @@ Le cœur ouvre la **Cabine de projection**. On peut y ajouter un mot ou un fichi
 
 ## Utilisation
 
-Installer le fichier `Orangerie-2712-v3.apk` sur la tablette (Android 8 minimum, Android System WebView à jour). L’application ne requiert ni connexion, ni compte. La lecture audio des textes demande une voix de synthèse française hors ligne sur l’appareil. La musique du foyer est intégrée et facultative.
+Installer le fichier `Orangerie-2712-v4.apk` sur la tablette (Android 8 minimum, Android System WebView à jour). L’application ne requiert ni connexion, ni compte. La lecture audio des textes demande une voix de synthèse française hors ligne sur l’appareil. La musique du foyer est intégrée et facultative.
 
 Pour tester l’interface sur ordinateur, ouvrir `assets/index.html` dans un navigateur moderne. La progression du navigateur et celle de l’APK sont indépendantes. Les réglages permettent le transfert par fichier JSON. Les messages personnels et les vocaux ne sont pas inclus dans le transfert.
 
@@ -51,4 +58,6 @@ Sous Windows avec le SDK Android 35, Build Tools 35.0.1 et un JDK 17 dans le PAT
 
 Le script `node tests/test.cjs` utilise Playwright et Chrome, dont le chemin est modifiable via CHROME. La variable facultative CAPTURES désigne un dossier existant de captures. Voir SOURCES.md pour les éditions et les droits des textes.
 
-Le script `node tests/night.cjs` joue les 84 missions hors ligne et contrôle la reprise, la revanche, le mode duo et les écrans de jeu.
+Le script `node tests/night.cjs` joue les 112 niveaux hors ligne et contrôle la reprise, la revanche, le mode duo et les écrans de jeu.
+
+Les tests `node tests/lights.cjs` et `node tests/press.cjs` vérifient les défaites et reprises, le transfert des progrès et les 27 combinaisons principales du PDF. Les polices et images d’impression sont déjà prêtes. Pour les régénérer, utiliser `python scripts/polices.py` avec FontTools et `node scripts/illustrations.cjs` avec Playwright.

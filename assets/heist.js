@@ -18,7 +18,7 @@ function seedMaze(r,l){
   for(const p of order)for(const n of free.concat(range(36)))if(near(p,n)&&!walls.includes(n)&&!order.includes(n))order.push(n);
   const close=order.filter(x=>free.includes(x)).slice(0,6);cursor=shuffle(close)[0];places[cursor]=letter;free.splice(free.indexOf(cursor),1)
  }
- for(const letter of shuffle([...'AEIOTSRNCDLPUM'].filter(c=>!goal.includes(c))).slice(0,3))places[free.pop()]=letter;
+ for(const letter of shuffle([...'AEIOTSRNCDLPUM'].filter(c=>!goal.includes(c))).slice(0,3+tier(l.t)))places[free.pop()]=letter;
  const lantern=free.find(x=>{
  const open=new Set([0]);for(const p of open)for(const n of range(36))if(near(p,n)&&n!==x&&!walls.includes(n))open.add(n);
  return open.size+walls.length===35
@@ -76,7 +76,7 @@ document.addEventListener('keydown',e=>{
  if(k==='vault'&&/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey)actions.dial(e.key.toUpperCase())
 });
 engine.pairs=(r,l)=>{
- if(!r.layout){const n=l.items.length;r.layout={a:shuffle(range(n)),b:scramble(n),face:[],won:[],preview:true};save()}
+ if(!r.layout){const n=l.items.length;r.layout={a:shuffle(range(n)),b:scramble(n),face:[],won:[],preview:l.t<6};save()}
  const m=r.layout;
  if(m.won.length===l.items.length)return `<div class="stolen"><h2>Double fond ouvert</h2>${l.items.map(c=>`<p><b>${c.a}</b> · ${c.why}</p>`).join('')}${btn('takePrize','Récupérer la clé','cta','go')}</div>`;
  return intro('Double fond',m.preview?'Mémorise les cachettes. Une devinette à gauche, sa réponse à droite.':'Retourne une carte de chaque côté pour réunir les paires.')+
@@ -102,10 +102,10 @@ actions.flip=(j,n)=>{
 actions.takePrize=()=>markWin();
 engine.vault=(r,l)=>{
  const c=here();if(r.cleared)return answerCard(c);
- if(!r.layout){r.layout={opened:[],chars:shuffle([...new Set(clean(c.a)+'ETAOSILRUN')])};save()}
+ if(!r.layout){r.layout={opened:[],chars:shuffle([...new Set(clean(c.a)+'ETAOSILRUNBCDFGPMVQXYZJHKW'.slice(0,[10,14,20,26][tier(l.t)]))])};save()}
  const m=r.layout;
  return progressItem(r,l)+intro(c.q,'Fais sauter le verrou. Chaque touche révèle toutes les occurrences de la lettre, accents compris.')+
- `<div class="safe"><div class="dials">${c.a.split(' ').map(word=>`<span>${[...word].map(a=>!clean(a)?a:`<i>${m.opened.includes(clean(a))?a.toUpperCase():'·'}</i>`).join('')}</span>`).join(' ')}</div>
+ `<div class="safe"><div class="dials">${c.a.split(' ').map(word=>`<span>${[...word].map(a=>!clean(a)?a:`<i>${[...clean(a)].every(k=>m.opened.includes(k))?a.toUpperCase():'·'}</i>`).join('')}</span>`).join(' ')}</div>
  <div class="keyboard">${m.chars.map(a=>`<button ${m.opened.includes(a)?'disabled':''} data-a="dial:${a}">${a}</button>`).join('')}</div></div>`+
  group(btn('hintVault','Révéler une lettre','glass','lamp'))+gameTip(r)
 };
@@ -176,7 +176,7 @@ engine.train=(r,l)=>{
  <div class="yard"><div class="rails">
  <svg viewBox="0 0 ${n*100} ${n*100}" preserveAspectRatio="none">${paths.map((path,i)=>`<polyline points="${path.map((y,j)=>j*100+','+(y*100+50)).join(' ')}" fill="none" stroke="${paint[i]}" stroke-width="6" stroke-linejoin="round" />`).join('')}</svg>
  ${junctions}${l.items.map((_,i)=>`<i class="car" style="top:${(i+.5)*100/n}%;background:${paint[i]}">${i+1}</i>`).join('')}</div>
- <div class="quays">${m.tracks.map((a,j)=>`<span class="${m.report?(order[a]===j?'good':'lost'):''}"><b style="background:${paint[order.indexOf(j)]}">${order.indexOf(j)+1}</b>${l.items[a].a}</span>`).join('')}</div></div>`+
+ <div class="quays">${m.tracks.map((a,j)=>`<span class="${m.report?(order[a]===j?'good':'lost'):''}"><b style="background:${l.t>=6&&!m.report?'#c6d6c9':paint[order.indexOf(j)]}">${l.t>=6&&!m.report?'?':order.indexOf(j)+1}</b>${l.items[a].a}</span>`).join('')}</div></div>`+
  gameTip(r)+group(r.live?btn('freeze','Pause','glass','pause'):btn('wake',m.distance?'Reprendre':'Départ','cta','play'),r.live?'':btn('trackHelp','Un aiguillage','glass','lamp'),btn('dispatch','Arrivée directe','glass'))
 };
 const paint=['#ffc86a','#9de1bf','#f8a6aa','#98cfff'];
@@ -228,29 +228,30 @@ actions.dispatch=()=>{
 };
 engine.rush=(r,l)=>{
  if(r.cleared)return answerCard(here());
- if(!r.layout){const len=shortKeys[l.t].length;r.layout={distance:0,y:0,dy:0,hurdles:range(3).map((_,i)=>({x:100+i*86,passed:false})),coins:0,len};save()}
+ if(!r.layout){const len=shortKeys[l.t].length;r.layout={distance:0,y:0,dy:0,hurdles:range(3+tier(l.t)).map((_,i)=>({x:100+i*86,passed:false})),coins:0,len};save()}
  const m=r.layout;
- if(m.distance>=310||r.calm){
+ if(m.distance>=rushFinish(m)||r.calm){
   return intro(here().q,'Tape le mot de passe pour passer la grille. Les sauts réussis révèlent des lettres.')+keyLetters(shortKeys[l.t],Math.min(m.len,m.coins))+
   `<form id="gate"><input id="passcode" placeholder="Mot de passe" autocomplete="off" aria-label="Mot de passe"><button type="submit" class="cta">Ouvrir</button></form>`+group(btn('rushHelp','Une lettre','glass','lamp'))+gameTip(r)
  }
  return intro('Fuis par les toits','Touche la ville pour sauter au-dessus des cheminées. Chaque saut réussi te donne une lettre à la grille.')+
- `<button class="skyline" data-a="jump" aria-label="Sauter"><i class="runner" style="bottom:${m.y+14}%">${token(0)}</i>${m.hurdles.map(h=>`<span class="chimney" style="left:${h.x-m.distance}%"></span>`).join('')}<b>✦ ${m.coins} / 3</b></button>`+bar(m.distance,310)+throttle(r)+gameTip(r)
+ `<button class="skyline" data-a="jump" aria-label="Sauter"><i class="runner" style="bottom:${m.y+14}%">${token(0)}</i>${m.hurdles.map(h=>`<span class="chimney" style="left:${h.x-m.distance}%"></span>`).join('')}<b>✦ ${m.coins} / ${m.hurdles.length}</b></button>`+bar(m.distance,rushFinish(m))+throttle(r)+gameTip(r)
 };
 actions.jump=()=>{const r=sim(),m=r.layout;if(!r.live)actions.wake();if(m.y<=0){m.dy=114;punch('ok')}};
+const rushFinish=m=>m.hurdles[m.hurdles.length-1].x+38;
 function rushTick(dt){
- const r=sim(),m=r.layout;m.distance+=dt*33;m.dy-=225*dt;m.y=Math.max(0,m.y+m.dy*dt);
+ const r=sim(),m=r.layout;m.distance+=dt*(33+3*tier(levelNow().t));m.dy-=225*dt;m.y=Math.max(0,m.y+m.dy*dt);
  $('.runner').style.bottom=(14+m.y)+'%';
  document.querySelectorAll('.chimney').forEach((el,i)=>{
   const h=m.hurdles[i],x=h.x-m.distance;el.style.left=x+'%';
   if(x<=21&&x>=10&&m.y<13)h.fail=true;
   if(!h.passed&&x<10){h.passed=true;
-   if(!h.fail){m.coins++;punch('ok');$('.skyline b').textContent='✦ '+m.coins+' / 3'}
+   if(!h.fail){m.coins++;punch('ok');$('.skyline b').textContent='✦ '+m.coins+' / '+m.hurdles.length}
    else{$('.nTip').textContent='Saute juste avant la prochaine cheminée.'}
   }
  });
- $('.nightGame .bar i').style.width=m.distance/3.1+'%';
- if(m.distance>=310){r.live=false;updateNight(0)}
+ $('.nightGame .bar i').style.width=m.distance*100/rushFinish(m)+'%';
+ if(m.distance>=rushFinish(m)){r.live=false;updateNight(0)}
 }
 actions.rushHelp=()=>{const r=sim();r.hinted=true;r.layout.coins++;assist('Recopie le mot quand tu l’as trouvé.')};
 function gateSubmit(value){

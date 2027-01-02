@@ -41,3 +41,7 @@ Créations originales avec ImageGen intégré, converties en WebP. Résumé des 
 - assets/art/fox.webp — affiche horizontale de jeu en gouache rétro, renard roux au béret vert et à l’écharpe vermillon qui bondit sur les toits de Budapest avec une bobine. Lune, Danube et lumières dorées à droite, espace sombre pour le titre à gauche.
 - assets/art/city.webp — carte verticale de Budapest à la tombée du jour, vue à vol d’oiseau, ponts et quartiers illustrés dans le style des affiches de voyage européennes des années 1950. Les trajets et les repères interactifs sont ajoutés par le jeu.
 - assets/art/i0.webp à i8.webp — neuf objets de jeu peints en planche de trois lignes et trois colonnes sur fond transparent, du renard et de la bobine aux pâtisseries du café.
+
+## Les lanternes du Danube · version 4
+
+Les nouvelles formulations, les rapprochements et les finales sont des exercices de révision originaux fondés sur le même programme. Les constellations sont des motifs de jeu fictifs. L’export PDF utilise les données de l’application et cite les éditions dans les documents qui reprennent des extraits ou des lectures. Les images du carnet reprennent les affiches créditées ci-dessus. Les polices DM Sans et Fraunces ont été intégrées en instances statiques sous licence SIL Open Font License.

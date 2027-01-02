@@ -20,6 +20,11 @@ public final class Cinema extends Activity {
     private final AtomicInteger generation=new AtomicInteger();
     private ValueCallback<Uri[]> select;
     private String exportData;
+    private byte[] pdfBytes;
+    private void pdfResult(String s){
+        pdfBytes=null;
+        if(browser!=null)browser.evaluateJavascript("window.paperDone && paperDone("+org.json.JSONObject.quote(s)+")",null);
+    }
     private boolean visible;
 
     @Override public void onCreate(Bundle b){
@@ -124,6 +129,25 @@ public final class Cinema extends Activity {
                 if(voix.speak(chunk,TextToSpeech.QUEUE_ADD,null,id)==TextToSpeech.ERROR){end();break;}
             }
         });}
+        @JavascriptInterface public void pdf(String name,String encoded){
+            if(name==null||!name.matches("Orangerie-[a-z0-9-]+[.]pdf")||encoded==null||encoded.length()>24000000){
+                runOnUiThread(()->pdfResult("Document trop grand. Sélectionne une lecture."));return;
+            }
+            byte[] bytes;
+            try{bytes=android.util.Base64.decode(encoded,android.util.Base64.DEFAULT);}
+            catch(Exception e){runOnUiThread(()->pdfResult("PDF incomplet."));return;}
+            if(bytes.length<5||bytes[0]!='%'||bytes[1]!='P'||bytes[2]!='D'||bytes[3]!='F'){
+                runOnUiThread(()->pdfResult("PDF invalide."));return;
+            }
+            runOnUiThread(()->{
+                if(pdfBytes!=null)return;
+                if(!visible){pdfResult("Retourne dans l’application et relance l’export.");return;}
+                pdfBytes=bytes;
+                try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/pdf").putExtra(Intent.EXTRA_TITLE,name),3);}
+                catch(Exception e){pdfResult("Aucun gestionnaire de documents disponible.");}
+            });
+        }
         @JavascriptInterface public void exporter(String value){runOnUiThread(()->{
             if(!visible||exportData!=null)return;
             exportData=value;
@@ -136,6 +160,18 @@ public final class Cinema extends Activity {
         Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
         if(uri!=null&&!"content".equals(uri.getScheme()))uri=null;
         if(request==2&&select!=null){select.onReceiveValue(uri==null?null:new Uri[]{uri});select=null;}
+        if(request==3){
+            final byte[] bytes=pdfBytes;final Uri destination=uri;
+            if(bytes==null||destination==null){pdfResult("Enregistrement annulé.");return;}
+            new Thread(()->{
+                try(OutputStream s=getContentResolver().openOutputStream(destination,"wt")){
+                    if(s==null)throw new IOException();
+                    s.write(bytes);s.flush();
+                }catch(Exception e){runOnUiThread(()->pdfResult("Échec de l’écriture. Vérifie l’espace libre."));return;}
+                runOnUiThread(()->pdfResult("PDF enregistré. Retrouve-le dans le dossier choisi."));
+            }).start();
+            return;
+        }
         if(request==1){
             String export=exportData;exportData=null;
             if(uri!=null&&export!=null)try(OutputStream s=getContentResolver().openOutputStream(uri,"wt")){

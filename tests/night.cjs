@@ -15,14 +15,15 @@ try {
  await click('fieldGuide');await p.locator('#guide').waitFor();await click('fieldGuide');
  assert.equal(await evaluate(()=>sim().help),2);
  await evaluate(()=>{
-  if(locks.length!==84||new Set(locks.flatMap(l=>l.items.map(c=>c.id))).size!==193)throw Error('programme');
+  if(locks.length!==112||new Set(locks.flatMap(l=>l.items.map(c=>c.id))).size!==193)throw Error('programme');
   for(const [i,walls] of floors.entries()){
    const seen=new Set([0]);for(const n of seen)for(let k=0;k<36;k++)if(near(n,k)&&!walls.includes(k))seen.add(k);
    if(seen.size!==36-walls.length)throw Error('Labyrinthe inaccessible '+i+' '+range(36).filter(k=>!seen.has(k)&&!walls.includes(k)))
   }
  });
  const visited=new Set();
- for(let id=0;id<84;id++){
+ for(let step=0;step<112;step++){
+  const id=await evaluate(step=>{const l=journey[step];if(nextLock()!==l||journey.slice(step+1).some(playable))throw Error('progression '+step);return l.id},step);
   const k=await evaluate(id=>{if(!playable(locks[id]))throw Error('mission fermée '+id);actions.mission(id);return levelNow().kind},id);
   if(!visited.has(k)){await capture(k);visited.add(k)}
   if(k==='rush'&&id<12){
@@ -38,6 +39,20 @@ try {
      const r=sim(),m=r.layout,c=here();
      if(r.cleared){act('carry');continue}
      switch(l.kind){
+     case 'cascade':case 'duel':{
+       if(m.trial){act('compareBridge:oral');act('bridgeCheck:0');act('bridgeCheck:1');act('bridgeCheck:2');if(l.t>=6)act('bridgeCheck:3');act('bridgeWin')}
+       else if(m.intro)act('lightStart');
+       else if(m.msg)act('lightNext');
+       else if(m.deck.length){$('#lightAnswer').value=lightTask(m,l.t).answer;$('#lightForm').requestSubmit()}
+       else if(m.solved<m.required||!m.rays&&!m.fuel)act('refuel');
+       else {
+         if(m.rays&&!m.ray)act('lightRay');
+         const ranked=range(36).map(i=>{const {group,hit}=splash(m,i,m.ray);
+          return [i,!m.ray&&group.length<2?-1:[...hit].filter(j=>m.ice[j]).length*100+hit.size]}).sort((a,b)=>b[1]-a[1]);
+         if(ranked[0][1]<0)throw Error('grille bloquée');act('glow:'+ranked[0][0])
+       }
+       break}
+
      case 'maze':{
       const letter=clean(mazeWord())[m.at],dst=+Object.keys(m.places).find(j=>m.places[j]===letter);
       const q=[[m.pos]],visited=new Set([m.pos]);let path;
@@ -62,7 +77,7 @@ try {
     }
     if(!rating(id)||page!=='loot')throw Error('Mission '+id+' bloquée, type '+l.kind+' essais '+tries);
   },id);
-  if(id%6===5)console.log('Bobine '+(id+1)/6+' OK')
+  if(step%8===7)console.log('Quartier '+(step+1)/8+' OK')
  }
  await p.reload();assert.deepEqual(await evaluate(()=>[reels(),Object.keys(db.memo).length,!!nextLock()]),[14,193,false]);
  await click('root:nightEnd');await capture('end');
@@ -81,13 +96,13 @@ try {
   const result=await evaluate(()=>{
    let issues=[];const check=n=>{if(document.documentElement.scrollWidth>innerWidth+2)issues.push(n);for(const b of document.querySelectorAll('[data-a]'))if(!actions[b.dataset.a.split(':')[0]])issues.push(b.dataset.a)};
    for(const size of [1,1.26]){
-    db.scale=size;for(const name of ['home','atlas','lobby','duet','nightEnd']){actions.root(name);check(name)}
+    db.scale=size;for(const name of ['home','atlas','lobby','duet','nightEnd','paper']){actions.root(name);check(name)}
     for(let i=0;i<14;i++){actions.root('heist',i);check('quartier '+i)}
-    for(const k of Object.keys(kinds)){actions.freeGame(k);check(k)}
+    for(const k of Object.keys(kinds)){actions.freeGame(k);check(k);if(k==='duel'){actions.lightStart();check('recall')}if(k==='cascade'){actions.refuel();check('fuel')}}
    }return issues
   });
   assert.deepEqual(result,[]);
  }
- assert.deepEqual(errors,[]);console.log('14 bobines, 84 missions, 193 éléments, fin de jeu et arcade OK')
+ assert.deepEqual(errors,[]);console.log('14 bobines, 112 missions, 193 éléments, fin de jeu et arcade OK')
 } finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})
